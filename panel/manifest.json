@@ -2,7 +2,7 @@
   "manifestVersion": 5,
   "id": "com.oteam.studio",
   "name": "Coconut Studio",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "main": "index.html",
   "host": {
     "app": "premierepro",

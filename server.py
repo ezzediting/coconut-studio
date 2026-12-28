@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from paths import MAC, HERE, CACHE, load_config, save_config  # noqa: E402
 import updater  # noqa: E402
 
-VERSION = "1.15.0"
+VERSION = "1.15.1"
 PORT = int(os.environ.get("COCONUT_STUDIO_PORT", "47811"))
 ALLOWED_ORIGINS = {f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"} | ({os.environ["COCONUT_DEV_ORIGIN"]} if os.environ.get("COCONUT_DEV_ORIGIN") else set())
 WEB = HERE / "web"

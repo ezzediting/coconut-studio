@@ -76,6 +76,7 @@ if (-not (Test-Path "$eng\deno\deno.exe")) {      # yt-dlp needs it for YouTube
 }
 
 Step 5 "Models (16 GB, the long part)"
+$env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"; $env:PYTHONWARNINGS = "ignore"
 & $vpy -I (Join-Path $dest "parts.py")
 if ($LASTEXITCODE -ne 0) { throw "The models didn't finish downloading" }
 
@@ -88,9 +89,20 @@ Get-ChildItem $root -Recurse -File | ForEach-Object { $null = [IO.Compression.Zi
 $z.Dispose()
 if (-not $noPanel) {
   $upia = Join-Path $env:CommonProgramFiles "Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe"
-  $ok = $false
-  if (Test-Path $upia) { $p = Start-Process $upia -ArgumentList "/install", "`"$ccx`"" -Wait -PassThru -NoNewWindow; $ok = $p.ExitCode -eq 0 }
-  if (-not $ok) { Write-Host "  Creative Cloud opens now: press Install there." -ForegroundColor Yellow; Start-Process $ccx }
+  # Adobe's installer needs its Creative Cloud app running (error -642 otherwise). Not Start-Process -Wait: that also waits for whatever it starts
+  $cc = Join-Path $env:ProgramFiles "Adobe\Adobe Creative Cloud\ACC\Creative Cloud.exe"
+  if ((Test-Path $cc) -and -not (Get-Process "Creative Cloud" -ErrorAction SilentlyContinue)) { Write-Host "  Opening Creative Cloud..."; Start-Process $cc; Start-Sleep 25 }
+  $ok = $false; $say = Join-Path $env:TEMP "coconut-upia.txt"
+  if (Test-Path $upia) {
+    foreach ($try in 1..3) {
+      $p = Start-Process $upia -ArgumentList "/install", "`"$ccx`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput $say; $null = $p.Handle
+      if (-not $p.WaitForExit(180000)) { break }
+      $ok = $p.ExitCode -eq 0 -and -not (Select-String $say -Pattern "Failed" -Quiet)
+      if ($ok) { break }
+      Write-Host "  Not yet ($((Get-Content $say | Select-Object -Last 1)))"; if ($try -lt 3) { Start-Sleep 20 }
+    }
+  }
+  if (-not $ok) { Write-Host "`n  Almost: sign in to Creative Cloud, then open this file and press Install:`n  $ccx" -ForegroundColor Yellow; try { Start-Process $ccx } catch { explorer.exe "/select,$ccx" } }
 }
 Write-Host "`n  Done. Restart Premiere, then Window > UXP Plugins > Coconut Studio." -ForegroundColor Green
 Write-Host "  The helper starts by itself with Premiere, and new versions install by themselves.`n" -ForegroundColor Green
