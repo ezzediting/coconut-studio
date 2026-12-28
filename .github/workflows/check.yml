@@ -17,7 +17,9 @@ jobs:
       - run: bash -n setup-mac.sh && shellcheck -S warning setup-mac.sh
       - name: every package exists for a Mac
         if: always()
-        run: pip install -q uv && uv pip compile --quiet --index-strategy unsafe-best-match --python-platform aarch64-apple-darwin --python-version 3.11 --only-binary :all: requirements.txt | grep -E "^[a-z]"
+        run: |
+          set -o pipefail
+          pip install -q uv && uv pip compile --quiet --index-strategy unsafe-best-match --python-platform aarch64-apple-darwin --python-version 3.11 --only-binary :all: requirements.txt | grep -E "^[a-z]"
       - name: what setup downloads is there and whole
         if: always()
         run: |
