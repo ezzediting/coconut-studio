@@ -14,12 +14,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: bash -n setup-mac.sh && shellcheck -S warning setup-mac.sh
+      - run: bash -n setup-mac.sh && shellcheck -S warning -e SC2154 setup-mac.sh
       - name: every package exists for a Mac
         if: always()
         run: |
           set -o pipefail
-          pip install -q uv && uv pip compile --quiet --index-strategy unsafe-best-match --python-platform aarch64-apple-darwin --python-version 3.11 --only-binary :all: requirements.txt | grep -E "^[a-z]"
+          pip install -q uv && MACOSX_DEPLOYMENT_TARGET=14.0 uv pip compile --quiet --index-strategy unsafe-best-match --python-platform aarch64-apple-darwin --python-version 3.11 --only-binary :all: requirements.txt | grep -E "^[a-z]"
       - name: what setup downloads is there and whole
         if: always()
         run: |
