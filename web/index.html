@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coconut Studio</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root { --milk:#FFF8EC; --brown:#5A2302; --yellow:#FDC40A; --line:#eadcc6; --muted:#8a6a48; --tint:#F3E6D6; --err:#c2321f; --ok:#2D5E03; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--milk); color: var(--brown); font: 14px/1.5 "Segoe UI", Tahoma, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1.5px solid var(--brown); }
+  header img { height: 34px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  .state { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 5px; background: var(--ok); }
+  main { max-width: 820px; margin: 0 auto; padding: 18px 24px 40px; }
+  nav { display: flex; gap: 4px; background: var(--tint); padding: 3px; border-radius: 10px; margin-bottom: 14px; }
+  nav button { flex: 1; border: 0; background: transparent; padding: 8px; border-radius: 8px; font: inherit; color: var(--muted); cursor: pointer; }
+  nav button.on { background: #fff; color: var(--brown); font-weight: 700; }
+  .card { background: #fff; border: 2px solid var(--brown); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  input[type=text], select { font: inherit; color: var(--brown); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  input[type=text] { width: 100%; }
+  input:focus, select:focus { outline: none; border-color: var(--brown); }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  button.btn { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 18px; background: var(--yellow); color: var(--brown); cursor: pointer; }
+  button.ghost { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; background: #fff; color: var(--brown); cursor: pointer; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .folder { background: var(--tint); border-radius: 8px; padding: 6px 10px; font-size: 12px; word-break: break-all; }
+  .job { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 8px; background: #fff; }
+  .job .t { font-weight: 700; word-break: break-all; }
+  .bar { height: 6px; background: var(--tint); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 6px; background: var(--yellow); }
+  .job.error .m { color: var(--err); }
+  .job a { color: var(--brown); font-size: 12px; margin-right: 12px; cursor: pointer; text-decoration: underline; }
+  .hidden { display: none; }
+  pre { white-space: pre-wrap; background: var(--tint); border-radius: 10px; padding: 10px; max-height: 300px; overflow: auto; unicode-bidi: plaintext; }
+  #err { color: var(--err); min-height: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <h1>Coconut Studio</h1>
+  <div class="state"><span class="dot" id="dot"></span><span id="state">Helper running on this PC</span></div>
+</header>
+<main>
+  <nav id="tabs"><button class="on" data-t="dl">Download</button><button data-t="subs">Subtitle a file</button><button data-t="set">Settings</button></nav>
+
+  <section id="t-dl">
+    <div class="card">
+      <h2>Download a video</h2>
+      <input id="url" type="text" placeholder="Paste a YouTube link (or Instagram, TikTok, X …)">
+      <div class="row">
+        <select id="fmt"></select>
+        <span class="grow"></span>
+        <button class="btn" id="go">Download</button>
+      </div>
+      <div class="row"><span class="muted">Save to</span><input id="dir" type="text" class="grow" style="width:auto" title="Paste a folder path, e.g. D:\Downloads\YouTube"><button class="ghost" id="browseDir">Browse…</button><button class="ghost hidden" id="saveDir">Save</button><button class="ghost" id="openFolder">Open folder</button></div>
+      <div class="muted" id="dirMsg"></div>
+    </div>
+    <div id="dls"></div>
+  </section>
+
+  <section id="t-subs" class="hidden">
+    <div class="card">
+      <h2>Subtitle a video or audio file</h2>
+      <input id="file" type="text" placeholder="Full path, e.g. D:\Footage\episode 12.mp4">
+      <div class="row">
+        <select id="lang"><option value="auto">Arabic + English</option><option value="ar">Arabic</option><option value="en">English</option><option value="any">Other language</option></select>
+        <input id="hint" type="text" class="grow" placeholder="Names and words to spell right (optional)" style="width:auto">
+        <button class="btn" id="tGo">Transcribe</button>
+      </div>
+      <p class="muted">Tip: in File Explorer, Shift + right-click the file → "Copy as path", then paste here.</p>
+    </div>
+    <div id="tJobs"></div>
+  </section>
+
+  <section id="t-set" class="hidden">
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="row"><span class="muted" style="width:150px">YouTube sign-in</span>
+        <select id="yb"><option value="firefox">Use my Firefox sign-in (default)</option><option value="">Off</option><option value="chrome">Use my Chrome sign-in (often blocked)</option><option value="edge">Use my Edge sign-in (often blocked)</option><option value="brave">Use my Brave sign-in</option></select></div>
+      <p class="muted">Only if YouTube says "confirm you're not a bot". The helper then uses that browser's YouTube sign-in on this PC; it never leaves the PC. Close that browser first if it fails.</p>
+      <div class="row"><span class="muted" style="width:150px">Processor threads</span><select id="th"><option>4</option><option>6</option><option>8</option><option>12</option><option>16</option></select></div>
+    </div>
+  </section>
+  <p id="err"></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let cfg = {};
+async function api(p, body) {
+  const r = await fetch(p, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "X-Coconut": "studio" }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Error " + r.status);
+  return d;
+}
+const err = (e) => { $("err").textContent = e ? (e.message || e) : ""; };
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  ["dl", "subs", "set"].forEach((t) => $("t-" + t).classList.toggle("hidden", t !== b.dataset.t));
+});
+async function load() {
+  try {
+    const h = await api("/api/health"); cfg = h.config;
+    $("dir").value = cfg.downloadDir; $("yb").value = cfg.ytBrowser || ""; $("th").value = String(cfg.threads);
+    const miss = Object.entries(h.models).filter(([, v]) => !v).map(([k]) => k);
+    $("state").textContent = miss.length ? "Missing: " + miss.join(", ") + " — run setup.ps1" : "Helper running on this PC — v" + h.version;
+    $("dot").style.background = miss.length ? "#c2321f" : "";
+    const f = await api("/api/yt/formats");
+    $("fmt").innerHTML = f.formats.map((x) => `<option value="${x.id}">${esc(x.label)}</option>`).join("");
+  } catch (e) { $("state").textContent = "Helper not answering"; $("dot").style.background = "#c2321f"; }
+}
+$("go").onclick = async () => {
+  err();
+  const url = $("url").value.trim(); if (!url) return err("Paste a link first");
+  try { await api("/api/yt/download", { url, fmt: $("fmt").value, playlist: false }); $("url").value = ""; jobs(); } catch (e) { err(e); }
+};
+$("url").onkeydown = (e) => { if (e.key === "Enter") $("go").click(); };
+$("openFolder").onclick = () => api("/api/open", { path: cfg.downloadDir }).catch(err);
+$("saveDir").onclick = () => api("/api/config", { downloadDir: $("dir").value.trim().replace(/^"|"$/g, "") }).then((r) => { cfg = r.config; $("dir").value = cfg.downloadDir; $("dirMsg").textContent = "Downloads now go to " + cfg.downloadDir; $("saveDir").classList.add("hidden"); err(); }).catch(err);
+$("dir").onkeydown = (e) => { if (e.key === "Enter") $("saveDir").click(); };
+$("dir").oninput = () => $("saveDir").classList.toggle("hidden", $("dir").value.trim() === cfg.downloadDir);
+$("browseDir").onclick = () => { $("dirMsg").textContent = "Pick a folder in the window that opened…";
+  api("/api/config", { pick: true }).then((r) => { cfg = r.config; $("dir").value = cfg.downloadDir;
+    $("dirMsg").textContent = r.picked === false ? "" : "Downloads now go to " + cfg.downloadDir; $("saveDir").classList.add("hidden"); }).catch(err); };
+$("yb").onchange = () => api("/api/config", { ytBrowser: $("yb").value }).catch(err);
+$("th").onchange = () => api("/api/config", { threads: Number($("th").value) }).catch(err);
+$("tGo").onclick = async () => {
+  err();
+  const file = $("file").value.trim().replace(/^"|"$/g, ""); if (!file) return err("Paste the file's path");
+  try { await api("/api/transcribe", { file, lang: $("lang").value, hint: $("hint").value.trim() }); jobs(); } catch (e) { err(e); }
+};
+async function saveSubs(id, fmt) {
+  try {
+    const j = await api("/api/jobs/" + id);
+    const it = j.result.items[0].path;
+    const r = await api("/api/subs", { segments: j.result.segments, format: fmt, name: it.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, ""), outDir: it.replace(/[\\/][^\\/]*$/, "") });
+    await api("/api/open", { path: r.path, select: true });
+  } catch (e) { err(e); }
+}
+function card(j) {
+  const files = (j.result && j.result.files) || [];
+  const live = j.status === "running" || j.status === "queued";
+  const name = files[0] ? files[0].replace(/^.*[\\/]/, "") : j.title;
+  let acts = "";
+  if (j.kind === "download" && j.status === "done" && files[0]) acts = `<a data-show="${esc(files[0])}">Show in folder</a>`;
+  if (j.kind === "transcribe" && j.status === "done") acts = `<a data-srt="${j.id}">Save SRT</a><a data-txt="${j.id}">Save text</a>`;
+  if (live) acts = `<a data-cancel="${j.id}">Cancel</a>`;
+  return `<div class="job ${j.status}"><div class="t">${esc(name)}</div><div class="muted m">${esc(j.status === "error" ? j.error : j.msg)}</div>` +
+    (live ? `<div class="bar"><i style="width:${Math.round(j.progress * 100)}%"></i></div>` : "") + `<div class="row">${acts}</div></div>`;
+}
+let timer;
+async function jobs() {
+  clearTimeout(timer);
+  try {
+    const r = await api("/api/jobs");
+    $("dls").innerHTML = r.jobs.filter((j) => j.kind === "download").map(card).join("") || `<p class="muted">Nothing downloaded yet.</p>`;
+    $("tJobs").innerHTML = r.jobs.filter((j) => j.kind === "transcribe").map(card).join("");
+    timer = setTimeout(jobs, r.jobs.some((j) => j.status === "running" || j.status === "queued") ? 1000 : 4000);
+  } catch (e) { timer = setTimeout(jobs, 4000); }
+}
+document.body.addEventListener("click", (e) => {
+  const d = e.target.dataset || {};
+  if (d.show) api("/api/open", { path: d.show, select: true }).catch(err);
+  if (d.cancel) api(`/api/jobs/${d.cancel}/cancel`, {}).then(jobs).catch(err);
+  if (d.srt) saveSubs(d.srt, "srt");
+  if (d.txt) saveSubs(d.txt, "txt");
+});
+load(); jobs();
+</script>
+</body>
+</html>

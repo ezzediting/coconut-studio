@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body class="light">
+  <header class="bar">
+    <img src="icons/logo.png" class="logo sm" alt="" />
+    <div class="grow">
+      <div class="h1">Coconut Studio</div>
+      <div class="row small"><span id="dot" class="dot"></span><span id="helperState" class="muted ell">Looking for the helper…</span></div>
+    </div>
+    <div id="theme" class="b ic" title="Light / dark">☾</div>
+    <div id="setBtn" class="b ic" title="Settings">⚙</div>
+  </header>
+
+  <div class="pad tight">
+    <div class="seg" id="tabs">
+      <div class="b on" data-tab="subs">Subtitles</div>
+      <div class="b" data-tab="cuts">Cuts</div>
+      <div class="b" data-tab="dl">Download</div>
+    </div>
+  </div>
+
+  <!-- helper not running -->
+  <section id="noHelper" class="scroll hidden">
+    <div class="card">
+      <div class="h2">Waiting for the helper…</div>
+      <p class="muted">It starts by itself when Premiere opens and works in the background. This page opens as soon as it answers.</p>
+      <p class="small">Still here after a minute? Double-click <b>Coconut Studio Helper</b> on your desktop.</p>
+      <p id="helperErr" class="muted small"></p>
+      <div class="row"><div id="retry" class="b btn primary sm">↻ Check again</div></div>
+    </div>
+  </section>
+
+  <!-- ══ Subtitles ══ -->
+  <section id="subs" class="tab scroll">
+    <div class="card">
+      <div class="sec">Listen to</div>
+      <div class="chips" id="subsTracks"></div>
+      <div class="sec">Language</div>
+      <div class="chips" id="lang">
+        <div class="b chipb on" data-lang="auto">Arabic + English</div>
+        <div class="b chipb" data-lang="ar">Arabic</div>
+        <div class="b chipb" data-lang="en">English</div>
+        <div class="b chipb" data-lang="any">Other</div>
+      </div>
+      <div class="sec">Model</div>
+      <div class="models" id="model">
+        <div class="mcard on" data-model="jordanian"><img src="icons/model-jordanian.png" alt="" /><div class="mt">Jordanian</div><div class="ms">Best for dialect</div></div>
+        <div class="mcard" data-model="large-v2"><img src="icons/model-whale.png" alt="" /><div class="mt">Whale</div><div class="ms">Best for English names</div></div>
+      </div>
+      <div class="sec">Names to spell right <span class="opt0">optional</span></div>
+      <input id="hint" type="text" placeholder="Anthropic, ChatGPT, OpenAI = أوبن AI" />
+      <div id="go" class="b btn primary big">Transcribe</div>
+      <div id="job" class="job hidden">
+        <div class="row"><span id="jobMsg" class="grow small ell">…</span><span id="jobCancel" class="b link small">Cancel</span></div>
+        <div class="track"><div id="jobBar" class="fill"></div></div>
+      </div>
+    </div>
+
+    <div id="tx" class="hidden">
+      <div class="card">
+        <div class="sec first">Max words per line</div>
+        <div class="nums" id="words"></div>
+        <div id="mkSrt" class="b btn primary big">Add subtitles to project</div>
+        <div class="row foot"><span id="mkTxt" class="b link small">Save as text file</span><span class="grow"></span><span id="arTip" class="b link small">Arabic shows backwards?</span></div>
+        <p id="arNote" class="muted small note2 hidden">Select the caption track, open Track settings, and set Text engine to <b>South Asian and Middle Eastern</b>.</p>
+      </div>
+      <div id="txHead" class="fold"><span class="arrow" id="txArrow">▸</span><div class="grow"><div class="h2">Transcript</div><div id="txInfo" class="muted small"></div></div><span id="txOpen" class="small muted">Show</span></div>
+      <div id="txBody" class="hidden">
+      <p class="muted small">Click a time to jump there. Click the text to fix it.</p>
+      <div class="row find"><input id="find" type="text" class="grow" placeholder="Find" dir="auto" /><input id="repl" type="text" class="grow" placeholder="Replace with" dir="auto" /><div id="replAll" class="b btn sm">Replace all</div></div>
+      <div id="lines"></div>
+      <div id="editBox" class="card hidden">
+        <div class="row"><span id="editTc" class="tc"></span><span class="muted small grow">Fix the line, then Save</span><span id="editX" class="b ic">✕</span></div>
+        <textarea id="editText" rows="3" dir="auto"></textarea>
+        <div class="row top"><div id="editSave" class="b btn primary sm">Save</div></div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Cuts ══ -->
+  <section id="cuts" class="tab scroll hidden">
+    <div class="card">
+      <div class="sec first">Listen to</div>
+      <div class="chips" id="cutsTracks"></div>
+      <div class="sec">How tight</div>
+      <div class="nums" id="tight">
+        <div class="b num" data-tight="relaxed">Relaxed</div><div class="b num" data-tight="normal">Normal</div><div class="b num" data-tight="tight">Tight</div>
+      </div>
+      <div id="fineHead" class="b link small finehead">▸ Fine tune</div>
+      <div id="cutOpts" class="hidden">
+        <div class="row opt"><span class="grow small">Silence is quieter than</span><div id="cutAuto" class="b chipb mini2">Auto</div><div class="b step" data-opt="cutoff" data-dir="-1">−</div><span id="v_cutoff" class="val"></span><div class="b step" data-opt="cutoff" data-dir="1">+</div></div>
+        <div class="row opt"><span class="grow small">Cut silences longer than</span><div class="b step" data-opt="minSilence" data-dir="-1">−</div><span id="v_minSilence" class="val"></span><div class="b step" data-opt="minSilence" data-dir="1">+</div></div>
+        <div class="row opt"><span class="grow small">Keep before speech</span><div class="b step" data-opt="padBefore" data-dir="-1">−</div><span id="v_padBefore" class="val"></span><div class="b step" data-opt="padBefore" data-dir="1">+</div></div>
+        <div class="row opt"><span class="grow small">Keep after speech</span><div class="b step" data-opt="padAfter" data-dir="-1">−</div><span id="v_padAfter" class="val"></span><div class="b step" data-opt="padAfter" data-dir="1">+</div></div>
+        <div class="row opt"><span class="grow small">Ignore sounds shorter than</span><div class="b step" data-opt="minSound" data-dir="-1">−</div><span id="v_minSound" class="val"></span><div class="b step" data-opt="minSound" data-dir="1">+</div></div>
+      </div>
+      <div id="findCuts" class="b btn primary big">Find silences</div>
+      <div id="cutJob" class="job hidden">
+        <div class="row"><span id="cutJobMsg" class="grow small ell">…</span><span id="cutCancel" class="b link small">Cancel</span></div>
+        <div class="track"><div id="cutJobBar" class="fill"></div></div>
+      </div>
+    </div>
+    <div id="cutRes" class="hidden">
+      <div class="card">
+        <div id="cutSum" class="h2"></div>
+        <div id="mkRough" class="b btn primary big">Make jump-cut sequence</div>
+        <div class="row foot"><span id="mkMarks" class="b link small">Add as markers instead</span></div>
+        <p class="muted small note2">Makes a new sequence; yours stays as it is. Titles, effects and colour aren't copied, so cut first.</p>
+      </div>
+      <div class="row between" id="tickRow"><div class="h2 grow">Cuts</div><span id="tickAll" class="b link small">Tick all</span><span id="tickNone" class="b link small">Untick all</span></div>
+      <div id="cutList"></div>
+    </div>
+  </section>
+
+  <!-- ══ Download ══ -->
+  <section id="dl" class="tab scroll hidden">
+    <div class="card">
+      <div class="sec first">Video link</div>
+      <input id="url" type="text" placeholder="Paste a YouTube link" />
+      <div class="sec">Quality</div>
+      <select id="fmt"></select>
+      <div class="sec">Save to</div>
+      <div class="row"><span id="folder" class="small ell grow folder"></span><span id="pickFolder" class="b link small">Change</span><span id="openFolder" class="b link small">Open</span></div>
+      <div id="dlGo" class="b btn primary big">Download</div>
+      <p class="muted small note2">Also works without Premiere: open <span id="webLink" class="b link small inline">the helper page</span> in your browser.</p>
+    </div>
+    <div class="h2 pad0">Downloads</div>
+    <div id="dlList"></div>
+  </section>
+
+  <p id="status" class="status"></p>
+
+  <!-- ══ Settings ══ -->
+  <section id="settings" class="sheet hidden">
+    <div class="sheet-box">
+      <div class="row"><div class="h2 grow">Settings</div><div id="closeSettings" class="b ic">✕</div></div>
+      <div class="sec">Theme</div>
+      <div class="nums" id="themeSeg"><div class="b num" data-theme="light">Light</div><div class="b num" data-theme="dark">Dark</div></div>
+      <div class="sec">YouTube sign-in</div>
+      <select id="ytBrowser">
+        <option value="firefox">Use my Firefox sign-in (default)</option><option value="">Off</option><option value="chrome">Use my Chrome sign-in (often blocked)</option><option value="edge">Use my Edge sign-in (often blocked)</option>
+        <option value="brave">Use my Brave sign-in</option>
+      </select>
+      <p class="muted small">Only if YouTube asks to "confirm you're not a bot". The helper then uses the YouTube sign-in of that browser on this PC (it never leaves the PC). Close that browser first if it fails.</p>
+      <div class="sec">Processor threads</div>
+      <select id="threads"><option>4</option><option>6</option><option selected>8</option><option>12</option><option>16</option></select>
+      <p class="muted small">8 was fastest on our Core Ultra 9 laptop. Fewer = computer stays smoother while it works.</p>
+      <div class="sec">Helper</div>
+      <div class="row"><span class="muted small grow">Something stuck? Start it again.</span><div id="helperRestart" class="b btn sm">Restart helper</div></div>
+      <p id="verLine" class="muted small"></p>
+    </div>
+  </section>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Tested together on Windows 11, 21 Dec 2026. Newer ctranslate2 (4.9.x) and onnxruntime (1.32)
+# crash on load on Windows next to each other — keep these pins.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu ; sys_platform == "win32"
+torch==2.16.0 ; sys_platform == "darwin"
+transformers==5.13.0
+tokenizers==0.22.2
+accelerate==1.16.0
+sentencepiece==0.2.3
+protobuf==7.37.1
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+onnxruntime==1.20.1
+huggingface_hub==1.33.0
+numpy==2.4.6
+soundfile==0.14.0
+librosa==0.11.0
+yt-dlp[default]==2026.12.12
+# ctranslate2 needs pkg_resources, which newer setuptools dropped
+setuptools<81
