@@ -377,12 +377,15 @@ async function makeSubs(format) {
 /* ══ Cuts: silence in the sound itself, no transcript ══ */
 const endOf = (it) => (it.seqEnd != null ? it.seqEnd : it.seqStart + (it.srcOut - it.srcIn));
 const CUT_OPTS = { // [default, step, lowest, highest, unit]
-  cutoff: [null, 1, -80, -5, "dB"], minSilence: [0.5, 0.1, 0.1, 5, "s"], padBefore: [0.1, 0.05, 0, 1, "s"],
-  padAfter: [0.15, 0.05, 0, 1, "s"], minSound: [0.1, 0.05, 0, 1, "s"] };
+  cutoff: [-25, 1, -80, -5, "dB"], minSilence: [0.5, 0.1, 0.1, 5, "s"], padBefore: [0.1, 0.05, 0, 1, "s"],
+  padAfter: [0.1, 0.05, 0, 1, "s"], minSound: [0.1, 0.05, 0, 1, "s"] };
 let cutOpt = Object.fromEntries(Object.entries(CUT_OPTS).map(([k, v]) => [k, v[0]]));
 try { Object.assign(cutOpt, JSON.parse(localStorage.getItem("cs.cutOpt") || "{}")); } catch (_) { /* defaults */ }
 delete cutOpt.repeats; delete cutOpt.repeatLevel; // left over from older versions
-const TIGHT = { relaxed: { minSilence: 0.8, padBefore: 0.2, padAfter: 0.3 }, normal: { minSilence: 0.5, padBefore: 0.1, padAfter: 0.15 }, tight: { minSilence: 0.3, padBefore: 0.05, padAfter: 0.1 } };
+const TIGHT = { // cutoff null = Auto. Normal is also what a new user starts with (CUT_OPTS)
+  relaxed: { cutoff: null, minSilence: 0.8, padBefore: 0.2, padAfter: 0.3, minSound: 0.1 },
+  normal: { cutoff: -25, minSilence: 0.5, padBefore: 0.1, padAfter: 0.1, minSound: 0.1 },
+  tight: { cutoff: -20, minSilence: 0.3, padBefore: 0.05, padAfter: 0.1, minSound: 0.1 } };
 function showFine(open) {
   $("cutOpts").classList.toggle("hidden", !open);
   $("fineHead").textContent = (open ? "▾" : "▸") + " Fine tune";
