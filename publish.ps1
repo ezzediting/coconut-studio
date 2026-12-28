@@ -2,7 +2,7 @@
 # Every PC with Coconut Studio finds it within about 3 hours and installs it once Premiere is closed.
 # The key is made the first time, in <your user folder>\Coconut Studio Publish. Keep a copy of key.xml somewhere safe
 # and never share it: without it the team's PCs don't accept your updates.
-param([string]$folder = (Join-Path $env:USERPROFILE "Coconut Studio Publish"), [switch]$buildOnly)
+param([string]$folder = (Join-Path $env:USERPROFILE "Coconut Studio Publish"), [switch]$buildOnly, [switch]$noMac)
 $ErrorActionPreference = "Stop"
 $src = Split-Path -Parent $MyInvocation.MyCommand.Path
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -50,9 +50,12 @@ if ($LASTEXITCODE -ne 0) { throw "The signature check failed" }
 Write-Host "Version $version is packed in $dist" -ForegroundColor Green
 if ($buildOnly) { return }
 
-& $gh release create "v$version" "$dist\coconut-studio.zip" "$dist\update.json" "$dist\update.json.sig" "$dist\Install-Coconut-Studio.cmd" "$dist\install-mac.sh" --repo $channel.repo --title "Coconut Studio $version" --notes "New PC: download Install-Coconut-Studio.cmd below and open it. PCs that have Coconut Studio update by themselves." --latest
+$assets = @("coconut-studio.zip", "update.json", "update.json.sig", "Install-Coconut-Studio.cmd")
+if (-not $noMac) { $assets += "install-mac.sh" }
+& $gh release create "v$version" ($assets | ForEach-Object { "$dist\$_" }) --repo $channel.repo --title "Coconut Studio $version" --notes "New PC: download Install-Coconut-Studio.cmd below and open it. PCs that have Coconut Studio update by themselves." --latest
 if ($LASTEXITCODE -ne 0) { throw "Publishing didn't work" }
 Write-Host "`nPUBLISHED $version. Link for the team:" -ForegroundColor Green
 Write-Host "https://github.com/$($channel.repo)/releases/latest/download/Install-Coconut-Studio.cmd"
+if ($noMac) { return }
 Write-Host "Mac (M1 or newer), pasted into Terminal:"
 Write-Host "curl -fsSL https://github.com/$($channel.repo)/releases/latest/download/install-mac.sh | bash`n"
