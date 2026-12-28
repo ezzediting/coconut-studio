@@ -6,6 +6,7 @@ set -euo pipefail
 
 main() {
   local repo="__REPO__" dest="${COCONUT_DEST:-$HOME/Coconut Studio}"
+  case "$repo" in __*) repo="ezzediting/coconut-studio" ;; esac      # run straight from the repository
   local url="${COCONUT_TEST_URL:-https://github.com/$repo/releases/latest/download/coconut-studio.zip}"
   local eng="$dest/engines" tmp; tmp="$(mktemp -d)"
   trap 'code=$?; rm -rf "'"$tmp"'"; if [ $code -ne 0 ]; then printf "\n  It did not finish. Paste the same line again: it goes on where it stopped.\n"; fi' EXIT
@@ -85,7 +86,19 @@ PLIST
   (cd "$tmp/p/panel" && zip -qr -X "$ccx" .)
   if [ -z "${COCONUT_NO_PANEL:-}" ]; then
     local upia="/Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/UnifiedPluginInstallerAgent/UnifiedPluginInstallerAgent.app/Contents/MacOS/UnifiedPluginInstallerAgent"
-    if ! { [ -x "$upia" ] && "$upia" --install "$ccx"; }; then echo "  Creative Cloud opens now: press Install there."; open "$ccx"; fi
+    # Adobe's installer needs its Creative Cloud app running (error -642 otherwise)
+    if ! pgrep -xq "Creative Cloud"; then echo "  Opening Creative Cloud..."; open -a "Creative Cloud" 2>/dev/null || true; sleep 25; fi
+    local ok="" said="" try
+    if [ -x "$upia" ]; then
+      for try in 1 2 3; do
+        if said="$("$upia" --install "$ccx" 2>&1)" && ! grep -qi failed <<< "$said"; then ok=1; break; fi
+        echo "  Not yet ($(tail -n 1 <<< "$said"))"; if [ "$try" -lt 3 ]; then sleep 20; fi
+      done
+    fi
+    if [ -z "$ok" ]; then
+      printf '\n\033[33m  Almost: sign in to Creative Cloud, then open this file and press Install:\n  %s\033[0m\n' "$ccx"
+      open "$ccx" || open -R "$ccx"
+    fi
   fi
   printf '\n\033[32m  Done. Restart Premiere, then Window > UXP Plugins > Coconut Studio.\n  If the Mac asks whether Python may open your files, press Allow.\033[0m\n\n'
 }
